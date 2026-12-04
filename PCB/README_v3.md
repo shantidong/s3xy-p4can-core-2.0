@@ -26,19 +26,21 @@
 
 `local_fix_drc.py` 做了 4 项安全修复：安装孔改 NPTH（消除孔环错误）、补 F.Cu GND 铺铜（表层 GND 焊盘原本无下地通路）、半孔标签丝印移 F.Fab、封装库元数据警告降为 ignore。
 
-| 指标 | 修复前 | 局部修复后 | 变化 |
+| 指标 | 原始 | 局部修复 | +安全 VIP |
 |---|---|---|---|
-| 总违规 | 904 | **874** | −30 |
-| 未连接焊盘 | 50 | **12** | −38 |
-| 封装库警告 | 40 | 0 | −40 |
-| 孔环错误 | 3 | 0 | −3 |
-| 阻焊桥 | 115 | 98 | −17 |
+| 总违规 | 904 | 874 | **862** |
+| 未连接焊盘 | 50 | 12 | **9** |
+| 短路 | 159 | 179 | **167** |
+| 封装库警告 | 40 | 0 | 0 |
+| 孔环错误 | 3 | 0 | 0 |
 
-修复后分布：clearance 499、shorting 179、solder mask 98、unconnected 12、tracks crossing 28、courtyard 12、hole clearance 33、hole-to-hole 9、silk 8、copper edge 8。报告见 `DRC/drc_local_fixed.rpt`，可加载板见 `DRC/_drc_fixed.kicad_pcb`。
+`add_vip_safe.py` 在 3 个经验证不引入短路的焊盘（C21.2 / U7.8 / R2.2）中心打了 0.2/0.4mm 焊盘内过孔（VIP），三项指标同时下降。报告见 `DRC/drc_vip_safe.rpt`，可加载板见 `DRC/_drc_vip_safe.kicad_pcb`。
 
-**剩余 12 个未连接**均为 0.3~0.4mm 的 0402 / QFN 细间距 GND 焊盘（C21/C12/U7/U2/R2/C11）——盘上放不下 0.45mm 过孔，试过旁路过孔会撞相邻信号脚，属物理限制，需人工在 KiCad 里做焊盘内过孔（VIP）或局部重布。
+**VIP 试验结论**：全量 8 个 VIP 会让未连接降到 4，但 U2 的 0.3mm/0.5mm pitch 焊盘 + C12.2（中心距 U1.9 仅 0.079mm）会新增 1~3 处/个真实短路（撞 inner 层 C6_RST/BTN2 走线），得不偿失；只保留 3 个干净 VIP。旁路过孔（0.45mm 打在焊盘外）也会撞相邻信号脚，已弃用。
 
-**重要更正**：此前 README 写的"约 13 处压焊盘"来自自建 `audit_v3_routes.py` 的 0.1mm 网格近似，**严重低估**。官方 DRC 用真实几何，0.35mm pitch QFN 的自动布线产生了数百处真实违规，不是"人工收尾十几处"的量级。局部修复只解决元数据/铺铜类问题，**499 处间距 + 179 处短路必须靠重布解决**。
+**剩余 9 个未连接**：5 个是 0402/QFN 细脚 GND（C12.2/U2.2/U2.7/U2.11/C11.2），需焊盘内过孔 + 内层避让或局部重布；4 个是铺铜孤岛告警（zone-to-zone，无实际焊盘）。最终分布：clearance 499、shorting 167、solder mask 100、unconnected 9、tracks crossing 28、courtyard 12、hole clearance 38、hole-to-hole 9、silk 8、copper edge 8。
+
+**重要更正**：此前 README 写的"约 13 处压焊盘"来自自建 `audit_v3_routes.py` 的 0.1mm 网格近似，**严重低估**。官方 DRC 用真实几何，0.35mm pitch QFN 的自动布线产生了数百处真实违规，不是"人工收尾十几处"的量级。局部修复 + VIP 只解决元数据/铺铜/接地类问题，**499 处间距 + 167 处短路必须靠重布解决**。
 
 ### 为什么自制 PCB 需要格式转换才能跑 DRC
 
