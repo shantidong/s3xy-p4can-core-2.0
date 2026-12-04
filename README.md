@@ -5,13 +5,13 @@
 
 ## ⚠️ 投板状态：禁止投板
 
-KiCad 10.0.2 官方 DRC 实测：原始 **904 条违规 + 50 个未连接**；`local_fix_drc.py` 局部修复后 **874 违规 + 12 未连接**（见 `DRC/drc_local_fixed.rpt`）。
+KiCad 10.0.2 官方 DRC 实测：原始 **904 条违规 + 50 个未连接**；`local_fix_drc.py` 局部修复后 874/12；再在 3 个干净焊盘加焊盘内过孔（VIP）后 **862 违规 + 9 未连接**（见 `DRC/drc_vip_safe.rpt`）。
 
-局部修复做了 4 项安全项（不改信号布线拓扑）：安装孔改 NPTH（孔环错误 3→0）、补 F.Cu GND 铺铜（未连接 50→12）、半孔丝印移 F.Fab、封装库元数据警告降 ignore（40→0）。
+修复项（不改信号布线拓扑）：安装孔改 NPTH（孔环错误 3→0）、补 F.Cu GND 铺铜（未连接 50→12）、半孔丝印移 F.Fab、封装库元数据警告降 ignore（40→0）、3 个 VIP（C21.2/U7.8/R2.2，未连接 12→9）。全量 8 个 VIP 会新增短路（U2 细脚 + C12.2 压 U1.9），已弃用。
 
 剩余违规仍以 clearance 499 + shorting 179 为主，几何骨架正确（官方封装 / 最小系统 / 半孔均已修）但**电气布线不可用**。自建 `audit_v3.py` 的 23 PASS 只覆盖几何，不能替代官方 DRC。此前"约 13 处压焊盘"是 0.1mm 网格近似、严重低估，已在 `DRC/drc_final.rpt` 更正。
 
-**投板唯一路径**：在 KiCad 中对 U1 QFN-104 做正规 escape routing（0.35mm pitch 需焊盘正下方垂直扇出 + 盲埋孔/HDI），全面重布 + 填铜 + DRC 到 0 error，并按实物核对 P1 引脚定义与元件值。剩余 12 个未连接为 0402/QFN 细脚 GND，需焊盘内过孔（VIP）或局部重布。
+**投板唯一路径**：在 KiCad 中对 U1 QFN-104 做正规 escape routing（0.35mm pitch 需焊盘正下方垂直扇出 + 盲埋孔/HDI），全面重布 + 填铜 + DRC 到 0 error，并按实物核对 P1 引脚定义与元件值。剩余 9 个未连接中 4 个是铺铜孤岛告警、5 个是 0402/QFN 细脚 GND（需 VIP + 内层避让或局部重布）。
 
 ## 设计状态
 
@@ -32,7 +32,7 @@ KiCad 10.0.2 官方 DRC 实测：原始 **904 条违规 + 50 个未连接**；`l
 - `PCB/S3XY_P4_CAN_v3.kicad_pcb` —— 4 层完整走线 PCB（KiCad 6/7 格式）
 - `Gerber/` —— 24 个 Gerber（现代 .gbr + Protel/PADS/DXP 传统扩展名双命名）
 - `Releases/S3XY_P4_CAN_v3_完整工程.zip` —— 完整工程打包
-- `DRC/` —— 官方 DRC 取证：`drc_final.rpt`（原始 904 违规）、`drc_local_fixed.rpt`（局部修复后 874）、`local_fix_drc.py` / `kicad10_compat.py` / `add_zones.py` / `_drc_ready.*` / `_drc_fixed.*`（KiCad 10 可加载版与规则）
+- `DRC/` —— 官方 DRC 取证：`drc_final.rpt`（原始 904）、`drc_local_fixed.rpt`（局部修复 874）、`drc_vip_safe.rpt`（VIP 后 862）、`local_fix_drc.py` / `add_vip_safe.py` / `kicad10_compat.py` / `add_zones.py` / `_drc_ready.*` / `_drc_fixed.*` / `_drc_vip_safe.*`（KiCad 10 可加载版与规则）
 - `Firmware/P4-CAN-Universal-v3.35.2.bin` —— 对应固件 FULLFLASH
 - `PCB/*.py` —— 生成器 / 布线 / 坐标规范 / 审计 / Gerber 导出 / SMT 清单脚本
 - `PCB/SMT_BOM_v3.*`、`PCB/SMT_PickAndPlace_v3.csv` —— 贴片清单与坐标
