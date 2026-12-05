@@ -1,0 +1,13 @@
+%TF.GenerationSoftware,WorkBuddy,FPCExport,1.0*%
+%TF.FileFunction,User,Stiffener*%
+%TF.SameCoordinates,Original*%
+%FSLAX46Y46*%
+%MOMM*%
+%LPD*%
+%ADD10R,11.0000X11.0000*%
+%ADD11R,4.3000X5.8000*%
+D10*
+X13500000Y32000000D03*
+D11*
+X22450000Y36000000D03*
+M02*
